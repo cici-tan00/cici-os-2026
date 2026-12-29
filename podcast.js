@@ -27,7 +27,66 @@ for(let x of [49,93])disc(x,71,2,ink);for(let x of [58,84])disc(x,69,2,ivory);fo
 for(let x of [32,103])for(let y=64;y<71;y+=2)r(x,y,8,1,dark)
 }
 const bars='<svg viewBox="0 0 16 14"><path d="M0 6h2v7H0zM4 2h2v11H4zM8 5h2v8H8zM12 0h2v13h-2z"/></svg>';
-art(0);el('series').innerHTML=bars+'纵横四海'
+const episodes = [
+  {
+    id:'3733590322', series:'纵横四海', date:'2026.11.17',
+    title:'EP89 费曼12问题', description:'打造一个支撑你生活顺利运转的人生操作系统（Life OS）',
+    cover:'https://p1.music.126.net/sXqtlf5IWxD2bJISmUT79A==/109951174299041275.jpg',
+    chapters:[['00:18:54','怎么找出自己的 12 个问题？'],['01:10:22','听过的东西，怎么变成创作？'],
+      ['01:15:18','懂健康知识，为什么难坚持？'],['02:56:38','和 AI 一起生活是什么体验？']]
+  },
+  {
+    id:'3837659200', series:'搞钱女孩', date:'2026.12.24',
+    title:'对话薛兆丰', description:'可以错过，但不要做错！用经济学把自己重新养一遍',
+    cover:'https://p1.music.126.net/-NV6oUXfbA31Fg_Vvt9Smw==/109951174517449820.jpg',
+    chapters:[['00:08:52','上班和创业，怎么选？'],['00:20:53','错过和做错，有什么不同？'],
+      ['00:34:15','辞职创业前，先想清楚哪两件事？'],['01:04:05','有了 AI，还需要读书吗？']]
+  }
+];
+const list=pop.querySelector('.rows');
+const chapters=pop.querySelector('.chapters');
+const padded=n=>String(n).padStart(2,'0');
+const episodeUrl=ep=>'https://music.163.com/program?id='+ep.id;
+el('n').textContent='2026 / '+padded(episodes.length)+' 期';
+function selectEpisode(i){
+  const ep=episodes[i];
+  art(i%5);
+  el('series').innerHTML=bars;
+  el('series').append(ep.series);
+  el('trackno').textContent='NO. '+padded(i+1);
+  el('ep').textContent=ep.title;
+  el('words').textContent=ep.description;
+  const tape=pop.querySelector('.art');
+  tape.setAttribute('aria-label','在网易云音乐打开'+ep.series+' '+ep.title);
+  for(const a of [tape,el('go'),el('notice')])a.href=episodeUrl(ep);
+  Array.from(list.children).forEach((row,j)=>{
+    row.classList.toggle('selected',i===j);
+    row.querySelector('button').setAttribute('aria-pressed',String(i===j));
+  });
+  chapters.querySelectorAll('div').forEach(x=>x.remove());
+  for(const [stamp,text] of ep.chapters){
+    const row=document.createElement('div'), time=document.createElement('time');
+    time.textContent=stamp;
+    row.append(time,text);
+    chapters.append(row);
+  }
+}
+episodes.forEach((ep,i)=>{
+  const row=el('episode-row').content.firstElementChild.cloneNode(true);
+  const info=row.querySelector('.info'),img=row.querySelector('img');
+  for(const a of row.querySelectorAll('a')){
+    a.href=episodeUrl(ep);
+    a.setAttribute('aria-label','网易云收听 '+ep.series+' '+ep.title);
+  }
+  row.querySelector('.thumb span').textContent=ep.series;
+  img.onerror=()=>img.hidden=true;
+  img.src=ep.cover;
+  row.querySelector('strong').textContent=ep.title;
+  row.querySelector('small').textContent=ep.series+' · '+ep.date+' 发布';
+  info.onclick=()=>selectEpisode(i);
+  list.append(row);
+});
+selectEpisode(0);
 el('mini').onclick=el('quit').onclick=()=>pop.close();
 pop.onclose=()=>{
   ic.classList.remove('active');
